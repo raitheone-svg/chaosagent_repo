@@ -30,14 +30,13 @@ from agents.orchestrator import (AgenticController, NoChaosController,
 from agents import chaos_mesh
 import yaml
 
-BOUTIQUE_SERVICES = ["frontend", "cartservice", "checkoutservice",
-                     "productcatalogservice", "currencyservice", "paymentservice",
-                     "shippingservice", "recommendationservice", "adservice"]
+# Homepage request path only (checkout/payment/shipping/email trimmed on the
+# resource-constrained local cluster -- the experiment only drives GET /).
+BOUTIQUE_SERVICES = ["frontend", "cartservice", "productcatalogservice",
+                     "currencyservice", "recommendationservice", "adservice"]
 BOUTIQUE_DEPS = {
     "frontend": ["cartservice", "productcatalogservice", "currencyservice",
-                 "recommendationservice", "adservice", "checkoutservice"],
-    "checkoutservice": ["cartservice", "paymentservice", "shippingservice",
-                        "currencyservice", "productcatalogservice"],
+                 "recommendationservice", "adservice"],
     "recommendationservice": ["productcatalogservice"],
 }
 PRESCALE, HEAL_TO = 3, 5
