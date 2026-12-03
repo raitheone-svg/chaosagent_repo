@@ -175,6 +175,14 @@ def main():
     if base["p99_ms"] > thr:
         print("WARNING: fault-free p99 %sms exceeds SLO %sms -- lower --k6-rps."
               % (base["p99_ms"], round(thr)))
+    if base["failrate"] > 0.5:
+        if target and apply:
+            scale_to(args.namespace, target, 1, False)
+        import sys
+        print("ABORT: fault-free baseline failrate=%.2f -- frontend unreachable at %s. "
+              "Restart: kubectl -n %s port-forward svc/frontend 8080:80"
+              % (base["failrate"], args.target_url, args.namespace))
+        sys.exit(3)
 
     distinct = cascading = 0
     fault_metrics, ttr, signature, overprov = base, None, None, 0.0
