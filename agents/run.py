@@ -238,6 +238,43 @@ def run(args) -> dict:
     return result
 
 
+
+def _preflight(args):
+    """Fail fast with a clear message if the Phase-2 stack is not running."""
+    import sys, shutil, subprocess
+    problems = []
+    if shutil.which("kubectl") is None:
+        problems.append("kubectl not found on PATH -- install kind/kubectl/helm and "
+                        "bring up the cluster (docs/EXPERIMENT.md)")
+    else:
+        try:
+            r = subprocess.run(["kubectl", "get", "ns", args.namespace],
+                               capture_output=True, text=True, timeout=15)
+            if r.returncode != 0:
+                problems.append("kubectl cannot reach cluster / namespace '%s': %s"
+                                % (args.namespace, (r.stderr or r.stdout).strip()[:160]))
+        except Exception as e:
+            problems.append("kubectl check failed: %s" % e)
+    try:
+        import requests
+        rr = requests.get(args.prometheus_url.rstrip("/") + "/-/ready", timeout=5)
+        if rr.status_code >= 400:
+            problems.append("Prometheus at %s not ready (HTTP %s)" % (args.prometheus_url, rr.status_code))
+    except Exception as e:
+        problems.append("Prometheus not reachable at %s: %s" % (args.prometheus_url, e))
+    if args.trace and not os.path.exists(args.trace):
+        problems.append("workload trace not found: %s (run datasets/fetch_azure.py then "
+                        "datasets/prep_trace.py first)" % args.trace)
+    if problems:
+        print("PREFLIGHT FAILED -- the real experiment needs the Phase-2 stack running:")
+        for pr in problems:
+            print("  - " + pr)
+        print("\nBring up Docker Desktop, the kind cluster, the testbed, Prometheus "
+              "(port-forward 9090) and Chaos Mesh (docs/EXPERIMENT.md), then retry.")
+        print("To exercise the control logic WITHOUT a cluster, add --dry-run.")
+        sys.exit(2)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--baseline", required=True, choices=["B1", "B2", "B3", "B4", "B5"])
@@ -253,6 +290,9 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
+
+    if not args.dry_run:
+        _preflight(args)
 
     result = run(args)
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
