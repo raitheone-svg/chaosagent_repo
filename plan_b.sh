@@ -19,11 +19,11 @@ if [ "$code" != "200" ]; then echo "ABORT: gateway not serving"; kubectl -n lab 
 echo "===== running experiment sweep (B1..B5 x 10 reps) ====="
 source .venv/bin/activate
 for b in B1 B2 B3 B4 B5; do
-  for r in $(seq 1 10); do
+  for r in $(seq 1 6); do
     python3 -m experiment.run_experiment --baseline "$b" --rep "$r" \
       --topology tiny --namespace lab --target-url http://localhost:18080/ \
       --slo-metric avg --slo-p99-ms 120 --delay-ms 400 --heal-to 6 \
-      --k6-rps 50 --k6-duration 15 \
+      --k6-rps 50 --k6-duration 12 \
       --out "results/real/$b/lab_rep_${r}.json" || echo "WARN $b rep$r failed"
   done
 done

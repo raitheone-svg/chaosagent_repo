@@ -217,8 +217,8 @@ def main():
                 if critic.check_heal(heal, state, reps).admitted and apply:
                     scale_to(args.namespace, target, HEAL_TO, False)
                     th = time.time()
-                    for _ in range(6):
-                        time.sleep(6)
+                    for _ in range(4):
+                        time.sleep(5)
                         rec = run_k6(args.target_url, args.k6_rps, max(10, args.k6_duration // 2))
                         if rec[metric_key] <= thr and rec["failrate"] <= 0.02:
                             ttr = round(time.time() - th, 1)
