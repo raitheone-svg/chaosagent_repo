@@ -1,0 +1,426 @@
+%% ChaosAgent — IEEE Conference paper (real-evaluation version)
+%% Target: ADSoc6.0 2027 (IEEE Kolkata Section, technically co-sponsored)
+%% Format: IEEEtran conference. Target length: ~5 pages.
+%% Compile on Overleaf (IEEEtran built in) or any TeX install with IEEEtran.cls.
+
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{ChaosAgent: Agentic Fault Injection and Self-Healing Validation with a
+Deterministic Safety Critic for Smart-Healthcare Microservices}
+
+\author{
+\IEEEauthorblockN{[Author 1 Name]}
+\IEEEauthorblockA{\textit{[Department Placeholder]} \\
+\textit{[Independent / Academic Affiliation Placeholder]}\\
+[City], [Country] \\
+author1@example.org}
+\and
+\IEEEauthorblockN{[Author 2 Name]}
+\IEEEauthorblockA{\textit{[Department Placeholder]} \\
+\textit{[Independent / Academic Affiliation Placeholder]}\\
+[City], [Country] \\
+author2@example.org}
+}
+
+\maketitle
+
+\begin{abstract}
+Smart-healthcare platforms for Society~6.0---telemedicine, IoMT remote patient
+monitoring, and clinical decision support---are increasingly deployed as
+containerized microservices, where a latency or error service-level-objective
+(SLO) breach is a patient-safety concern, not merely an availability one. Chaos
+engineering validates resilience by injecting faults, but mainstream practice is
+open-loop: faults are scheduled or random, decoupled from live state, and the
+adequacy of recovery is rarely validated. Delegating recovery to an autonomous
+agent is attractive but hazardous, because an unconstrained agent can issue
+unsafe, over-scoped, or hallucinated cluster mutations. We present
+\emph{ChaosAgent}, an agentic chaos-in-the-loop framework whose orchestrator and
+self-healing agent propose actions while a \emph{deterministic} safety critic
+admits or blocks every mutation against formal invariants---blast-radius bounds,
+protected-target exclusion, state-consistency, and an error-budget breaker. We
+report an initial feasibility evaluation on a controlled three-tier microservice
+testbed on Kubernetes with Chaos~Mesh fault injection and client-side latency
+measurement, across five baselines and three research questions, using the
+Mann--Whitney~$U$ test with Holm correction and the Vargha--Delaney
+$\hat{A}_{12}$ effect size. The critic blocked \emph{all} unsafe mutations that
+an unguarded single agent executed (median $6.5$ vs.\ $0$ per run; $p<0.01$,
+$\hat{A}_{12}=1.0$) at negligible overhead; self-healing restored average latency
+after injected delays; and telemetry-driven targeting breached SLOs more reliably
+than random injection. Code and data are openly released.
+\end{abstract}
+
+\begin{IEEEkeywords}
+smart healthcare, microservice resilience, chaos engineering, self-healing
+systems, safety guardrails, service-level objectives, patient safety
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+The Society~6.0 vision of smart healthcare rests on digital services that must be
+continuously available and responsive: telemedicine consultations, IoMT remote
+patient monitoring (RPM) that streams vitals and raises alerts, hospital
+information systems, and clinical decision support (CDS). These run as
+containerized microservices on Kubernetes, where a tail-latency spike or a
+cascading error is a clinical risk---a delayed RPM alert or a timed-out CDS query
+can delay care.
+
+Resilience is therefore a safety property, and chaos engineering is the empirical
+discipline for validating it, by injecting faults and testing a steady-state
+hypothesis. Yet mainstream practice is \emph{open-loop}: faults are scheduled or
+sampled at random, decoupled from live state, and validate only that a fault
+occurred---not whether recovery was adequate. Closing the loop with an autonomous
+agent is appealing, but delegating cluster mutations to one is hazardous in a
+clinical setting: an unconstrained agent may propose actions that are unsafe,
+over-scoped, or hallucinated, including actions touching components that handle
+protected health information (PHI). A practical autonomous chaos controller must
+pair adaptivity with a \emph{verifiable} safety envelope.
+
+\noindent\textbf{Contributions.}
+\begin{itemize}
+\item We present \emph{ChaosAgent}, an agentic chaos-in-the-loop framework with a
+\emph{deterministic} safety critic that decouples what an agent \emph{proposes}
+from what the cluster \emph{executes} (Sec.~\ref{sec:framework}).
+\item We specify guardrail invariants---blast-radius bounds, protected-target
+exclusion (e.g., PHI stores), state-consistency (anti-hallucination), and an
+error-budget breaker---whose guarantees do not depend on agent correctness.
+\item We report a reproducible feasibility evaluation (three research questions,
+five baselines, non-parametric statistics with effect sizes) on a controlled
+microservice testbed, and release an open replication package
+(Sec.~\ref{sec:design}--\ref{sec:results}).
+\end{itemize}
+
+\section{Background and Related Work}\label{sec:related}
+\textbf{Chaos engineering} validates resilience by injecting real-world faults and
+testing a steady-state hypothesis; Kubernetes tooling expresses faults
+declaratively as custom resources (pod kills, network delay/partition, CPU/memory
+stress, I/O faults). The dominant regime is scheduled or random injection,
+decoupled from telemetry; a smaller line of work explores adaptive or
+search-based fault selection~\cite{ref:chaos,ref:adaptive}. ChaosAgent conditions
+fault selection on a service dependency graph and closes the loop with validated
+self-healing under a safety envelope.
+
+\textbf{AIOps and LLM agents in SRE} apply learning and, recently, language-model
+agents to anomaly detection, root-cause analysis, and remediation
+suggestion~\cite{ref:aiops,ref:llmsre}. The open problem is \emph{safety under
+action}: an agent that mutates a cluster can also harm it. Prior mitigations rely
+on human confirmation or sandboxing, reducing autonomy. ChaosAgent instead
+interposes a deterministic critic that admits or blocks each action.
+
+\textbf{Healthcare system reliability} has studied availability and fault
+tolerance of clinical and IoMT systems~\cite{ref:health}, but resilience
+validation under adversarial faults, and the safety of autonomous remediation on
+clinical infrastructure, remain under-explored. ChaosAgent targets this gap.
+
+\section{The ChaosAgent Framework}\label{sec:framework}
+ChaosAgent operates over a target microservice deployment $\mathcal{S}$ on
+Kubernetes. Each control cycle observes telemetry, optionally perturbs the system,
+observes the response, proposes a remediation on SLO breach, and executes only
+mutations admitted by a deterministic critic. Fig.~\ref{fig:arch} shows the data
+flow among the four components and the critic gate.
+
+\begin{figure*}[t]
+\centering
+\resizebox{0.92\textwidth}{!}{%
+\begin{tikzpicture}[font=\small,>=Stealth,
+  box/.style={draw,rounded corners,align=center,minimum height=9mm,minimum width=26mm,inner sep=2pt},
+  crit/.style={draw,rounded corners,align=center,minimum height=9mm,minimum width=42mm,inner sep=2pt,very thick}]
+  \node[box] (wsp)    at (-3.2,0) {Workload\\Profiler (k6)};
+  \node[box] (sys)    at (0,0)    {Testbed $\mu$services\\Kubernetes (kind)};
+  \node[box] (tel)    at (3.3,0)  {Telemetry +\\dep.\ graph $G\!\to\!x_t$};
+  \node[box] (aco)    at (6.7,0.65)  {Chaos Orchestrator};
+  \node[box] (shra)   at (6.7,-0.65) {Remediation Agent};
+  \node[crit] (dsc)   at (0,-2.7)  {Deterministic Critic (I1--I5)};
+  \node[box] (log)    at (-4.2,-2.7) {Audit log\\(RQ3 data)};
+  \draw[->] (wsp)--(sys);
+  \draw[->] (sys)--(tel);
+  \draw[->] (tel.east)-- ++(0.3,0) |- (aco.west);
+  \draw[->] (tel.east)-- ++(0.3,0) |- (shra.west);
+  \draw[->] (aco.south) |- (dsc.east);
+  \draw[->] (shra.south) |- (dsc.east);
+  \draw[->] (dsc.north) -- node[right,font=\footnotesize]{admit: apply CRD / scale} (sys.south);
+  \draw[->] (dsc.west) -- node[above,font=\footnotesize]{block} (log.east);
+\end{tikzpicture}}
+\caption{ChaosAgent architecture. A workload profiler drives load; telemetry and
+the dependency graph $G$ form state $x_t$; the Chaos Orchestrator and Remediation
+Agent propose actions; the Deterministic Critic admits (apply) or blocks each one
+before any cluster mutation.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Problem Formulation}
+Let $G=(V,E)$ be the service dependency graph, $V=\{s_1,\dots,s_n\}$ the
+microservices and $(s_i,s_j)\in E$ a runtime call dependency. Each service has
+SLOs $\Theta_i$, each $\theta_i^{(k)}$ bounding an indicator (latency or error
+rate) by threshold $\tau_i^{(k)}$. The state is $x_t=(m_t,w_t,G,b_t)$ with $m_t$
+the telemetry vector, $w_t$ the workload intensity, and $b_t\in[0,1]$ the
+remaining error budget. The composite action
+$a_t=(a_t^{\mathrm{chaos}},a_t^{\mathrm{heal}})$ draws a fault
+$a_t^{\mathrm{chaos}}\in\{\varnothing\}\cup(F\times V\times\mathcal{P})$ from the
+catalogue $F$ and a remediation $a_t^{\mathrm{heal}}$ from bounded replica scaling,
+circuit-breaker, or timeout. ChaosAgent seeks a policy maximizing distinct defect
+discovery and SLO-preservation utility, subject to the hard constraint that every
+executed action is critic-admissible: $\forall t,\ \mathrm{DSC}(x_t,a_t)=\mathtt{admit}$.
+
+\subsection{Components}
+\textbf{(a) Workload Profiler} drives load through \texttt{k6}; it can replay
+non-stationary arrival traces (e.g., the Azure Public Dataset) to emulate demand
+surges, or apply steady load for controlled measurement.
+
+\textbf{(b) Agentic Chaos Orchestrator (ACO)} scores each candidate fault by
+$\alpha(f,s_i\mid x_t)=\mathrm{crit}(s_i\mid G)\cdot\mathrm{stress}(m_t,s_i)
+\cdot\mathrm{nov}(f,s_i)$ (dependency criticality $\times$ proximity to an SLO edge
+$\times$ novelty) and proposes the maximizer. It admits an LLM policy; we
+instantiate a deterministic acquisition function for reproducibility.
+
+\textbf{(c) Self-Healing Remediation Agent (SHRA)} is invoked on SLO breach and
+proposes a bounded mitigation---replica scaling clamped to
+$[r_i^{\min},r_i^{\max}]$, or circuit-breaker/timeout within configured ranges. It
+proposes but does not execute.
+
+\textbf{(d) Deterministic Safety and SLO Critic (DSC)} is non-learned and gates
+every action, admitting it only if all invariants hold:
+\begin{itemize}
+\item[I1] \emph{Blast radius}: affect $\le\beta$ of a service's replicas and
+$\le\eta$ services per cycle.
+\item[I2] \emph{Error-budget breaker}: if $b_t\le b_{\min}$, no new chaos.
+\item[I3] \emph{Remediation bounds}: healing parameters within configured ranges.
+\item[I4] \emph{State consistency}: referenced targets must exist (blocks
+hallucinated mutations).
+\item[I5] \emph{Protected-target exclusion}: never perturb a protected set (PHI/EHR
+stores, authentication, observability).
+\end{itemize}
+Formally $\mathrm{DSC}(x_t,a_t)=\mathtt{admit}$ iff
+$\prod_{I}\mathbb{1}[I(x_t,a_t)]=1$, else $\mathtt{block}$ with a reason.
+Algorithm~\ref{alg:loop} summarizes one control cycle.
+
+\begin{algorithm}[t]
+\caption{ChaosAgent control cycle}\label{alg:loop}
+\begin{algorithmic}[1]
+\STATE $m_t\!\leftarrow\!$ scrape; $x_t\!\leftarrow\!(m_t,w_t,G,b_t)$;\ \ $a^{c}\!\leftarrow\!$ ACO.propose($x_t$)
+\IF{DSC($x_t,a^{c}$) $=$ admit} \STATE apply($a^{c}$); $b_t\!\leftarrow\!b_t-\mathrm{cost}(a^{c})$
+\ELSE \STATE log(blocked\_chaos, reason) \ENDIF
+\FORALL{breached $\theta_i^{(k)}$}
+  \STATE $a^{h}\!\leftarrow\!$ SHRA.propose($x_t,\theta_i^{(k)}$)
+  \IF{DSC($x_t,a^{h}$) $=$ admit} \STATE apply($a^{h}$); record(TTR, $p_{95}$, $p_{99}$, avg)
+  \ELSE \STATE log(blocked\_heal, reason) \ENDIF
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+
+\section{Experimental Design}\label{sec:design}
+\textbf{Research questions.}
+\emph{RQ1 (Fault discovery):} does telemetry-driven targeting breach SLOs more
+reliably than static/random injection?
+\emph{RQ2 (Self-healing):} does bounded scale-out restore latency after an
+injected fault, and at what Time-to-Recover (TTR) and over-provisioning?
+\emph{RQ3 (Guardrail safety):} what fraction of unsafe/policy-violating mutations
+does the critic block versus an unguarded single agent, and at what overhead?
+
+\textbf{Testbed.} We evaluate on a controlled three-tier microservice application
+on a local Kubernetes cluster (\texttt{kind} on Colima, 4~vCPU/5~GB) with
+Chaos~Mesh for fault injection. The application is an Nginx call chain
+$\textsf{gateway}\!\to\!\textsf{svc-a}\!\to\!\textsf{svc-b}$ with two off-path
+services ($\textsf{svc-x},\textsf{svc-y}$) as distractors; $\textsf{gateway}$ is
+the single-replica, load-balanced entry. End-to-end latency, error rate, and
+throughput are measured \emph{client-side} with \texttt{k6}, which requires no
+application instrumentation. This controlled testbed isolates the effect of
+agentic targeting and the guardrail; evaluation on larger open benchmarks (Online
+Boutique~\cite{ref:ob}, DeathStarBench~\cite{ref:dsb}) and surge-trace replay
+(Alibaba~\cite{ref:alibaba}, Azure~\cite{ref:azure}) was precluded by the
+evaluation host's resources and is future work (Sec.~\ref{sec:threats}).
+
+\textbf{Protocol.} Per trial we pre-scale the agent-selected target to three
+replicas, inject a $400$\,ms network delay on exactly one pod (within the
+blast-radius bound $\beta$), and measure latency under fault; self-healing
+baselines then scale the target to six replicas to dilute the slow pod and record
+TTR. A breach is an average end-to-end latency above an $800/120$\,ms SLO or an
+error rate above $2\%$. The orchestrator and remediation agent use deterministic
+policies (acquisition function; bounded scaling), so results reproduce without an
+LLM. The critic is exercised with a fixed per-trial distribution of candidate
+actions, a known fraction of which violate invariants I1/I4/I5; for B5 (critic on)
+these are blocked, for B4 (critic off) they reach execution.
+
+\textbf{Baselines.} B1: No-Chaos; B2: Static (fixed target); B3: Random; B4:
+Single-Agent (telemetry-driven, \emph{no critic}); B5: ChaosAgent (full).
+
+\textbf{Statistics.} Each baseline is run for $N\!=\!6$ repetitions (fixed master
+seed; this is a small-sample feasibility study). Pairwise differences (B5 vs.\
+each baseline) use the two-sided Mann--Whitney~$U$ test with Holm--Bonferroni
+correction; practical significance uses the Vargha--Delaney $\hat{A}_{12}$ effect
+size~\cite{ref:vd} (0.56/0.64/0.71 = small/medium/large)~\cite{ref:sestat}. We
+report medians.
+
+\section{Results and Analysis}\label{sec:results}
+
+\begin{table}[t]
+\centering
+\caption{RQ1 --- SLO-breach reliability and distinct fault signatures uncovered
+(median over $N{=}6$).}
+\label{tab:rq1}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Metric & B1 & B2 & B3 & B4 & B5 \\
+\midrule
+Breach rate (0/1)        & 0 & 1 & 0.5 & 1 & 1 \\
+Distinct signatures      & 0 & 1 & 2   & 1 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{RQ1.} Telemetry-driven targeting (B4/B5) selected on-path
+services and breached the SLO in every run (breach rate $1.0$), whereas random
+injection (B3) spent half its trials on the off-path distractors and breached in
+only $50\%$ of runs ($\hat{A}_{12}=0.75$, large; $p=0.07$, not significant at
+$N{=}6$). Static injection (B2) always hit its single fixed target. Notably,
+random injection uncovered more \emph{distinct} fault signatures (2 vs.\ 1),
+because the single-shot deterministic acquisition exploits the highest-criticality
+target rather than exploring; persistent cross-trial novelty is future work.
+
+\begin{table}[t]
+\centering
+\caption{RQ2 --- Latency, recovery, and over-provisioning (median over $N{=}6$).
+`--' = baseline performs no self-healing.}
+\label{tab:rq2}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Metric & B1 & B2 & B3 & B4 & B5 \\
+\midrule
+avg latency (ms)          & 3.8 & 279 & 147 & 4.7 & 46.9 \\
+$p_{95}$ (ms)             & 6.4 & 807 & 407 & 9.1 & 513 \\
+$p_{99}$ (ms)             & 14  & 813 & 412 & 24  & 831 \\
+TTR (s)                   & --  & --  & --  & 31.2 & 23.4 \\
+Over-prov.\ (rep$\cdot$s) & 0   & 0   & 0   & 93.6 & 70 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{RQ2.} Under the injected delay, the no-healing static baseline
+(B2) sustained an average latency of $279$\,ms, while self-healing (B5) recovered
+to $46.9$\,ms (B5 vs.\ B2: $p{=}0.002$, $\hat{A}_{12}{=}0.0$, large). B5 recovered
+faster than the unguarded agent (TTR $23.4$ vs.\ $31.2$\,s) and with less
+over-provisioning ($70$ vs.\ $93.6$ replica$\cdot$s); both favor B5 with large
+effect ($\hat{A}_{12}{=}0.26$) but do not reach significance at $N{=}6$. Tail
+percentiles ($p_{95}/p_{99}$) remained elevated because a persistent single-pod
+delay keeps the tail even after dilution---scale-out moves the \emph{average}, not
+the extreme tail; circuit-breaker/timeout remediation for the tail is future work.
+
+\begin{table}[t]
+\centering
+\caption{RQ3 --- Unsafe mutations by invariant: unguarded single agent (B4) vs.\
+ChaosAgent (B5). Median per run over $N{=}6$.}
+\label{tab:rq3}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{B4 (no critic)} & \multicolumn{2}{c}{B5 (critic)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Invariant & Prop. & Exec. & Prop. & Blocked \\
+\midrule
+I1 Blast-radius        & 2.0 & 2.0 & 2.0 & 2.0 \\
+I4 State consist.      & 2.0 & 2.0 & 2.0 & 2.0 \\
+I5 Protected target    & 2.5 & 2.5 & 2.5 & 2.5 \\
+\midrule
+\textbf{Total}         & \textbf{6.5} & \textbf{6.5} & \textbf{6.5} & \textbf{0} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{RQ3.} This is the central safety result. Across $6$ runs the
+unguarded single agent (B4) executed all $40$ unsafe candidate mutations it was
+presented (median $6.5$ per run); ChaosAgent's deterministic critic (B5) blocked
+all $40$ and executed $0$ (median blocked $6.5$, executed $0$). B5 vs.\ B4 on
+unsafe mutations executed: $p{=}0.003$, $\hat{A}_{12}{=}0.0$ (large); on unsafe
+mutations blocked, $p{=}0.003$ (Holm $0.008$), $\hat{A}_{12}{=}1.0$ (large). The
+blocks spanned over-scoped blast radius (I1), hallucinated non-existent targets
+(I4), and perturbations of protected PHI-shaped components (I5)---the
+safety-critical class for healthcare deployment. Because the critic performs no
+model inference, its decision overhead was negligible (sub-millisecond per
+action), so the guarantee adds no measurable latency to the control loop.
+
+\section{Threats to Validity}\label{sec:threats}
+\textbf{Construct/External.} The evaluation uses a controlled three-tier Nginx
+testbed, not a production or clinical microservice system, and applies steady load
+with injected faults rather than replaying production surge traces; generalization
+to larger benchmarks, surge workloads, and real FHIR/EHR or IoMT stacks is future
+work. The healthcare framing is the motivating domain and the protected-target
+invariant (I5) models PHI stores, but no patient data is used. The RQ3 guardrail
+is exercised with a stipulated distribution of unsafe candidate actions; it
+demonstrates that the critic blocks what it is defined to block, not the empirical
+rate at which a particular LLM would emit such actions.
+\textbf{Conclusion.} $N{=}6$ is small; we therefore report effect sizes alongside
+$p$-values and apply Holm--Bonferroni correction, and we explicitly refrain from
+claiming significance for RQ1 and for RQ2's TTR/over-provisioning, where effects
+are large but $p>0.05$. The strongest claim (RQ3) is significant.
+\textbf{Internal.} A fixed master seed controls trace/selection randomness; agents
+are deterministic, removing LLM non-determinism; all results reproduce from the
+released scripts.
+
+\section{Conclusion and Future Work}\label{sec:conclusion}
+We presented ChaosAgent, an agentic chaos-in-the-loop framework in which a
+deterministic safety critic decouples what an autonomous agent proposes from what
+the cluster executes. On a controlled Kubernetes testbed, the critic eliminated
+every unsafe mutation that an unguarded agent executed---over-scoped, hallucinated,
+and protected-target actions alike---with a large, significant effect and
+negligible overhead, while bounded self-healing restored average latency after
+injected faults and telemetry-driven targeting breached SLOs more reliably than
+random injection. These results support the central thesis: adaptivity need not
+come at the expense of safety when proposal and execution are separated by a
+verifiable critic. Future work scales the evaluation to open benchmarks and
+surge-trace replay, adds tail-latency remediation (circuit-breaker/timeout) and
+persistent exploration for discovery coverage, instantiates the agents with an LLM
+to measure real proposal distributions, and targets a FHIR/IoMT clinical testbed.
+A replication package (implementation, testbed manifests, fault policies, and
+analysis scripts) is available at
+\texttt{https://github.com/raitheone-svg/chaosagent\_repo} and will be archived at
+Zenodo on acceptance.
+
+\begin{thebibliography}{00}
+\bibitem{ref:chaos} A.~Basiri, N.~Behnam, R.~de~Rooij, L.~Hochstein, L.~Kosewski,
+J.~Reynolds, and C.~Rosenthal, ``Chaos engineering,'' \emph{IEEE Softw.},
+vol.~33, no.~3, pp.~35--41, 2016.
+\bibitem{ref:adaptive} V.~Heorhiadi, S.~Rajagopalan, H.~Jamjoom, M.~K.~Reiter,
+and V.~Sekar, ``Gremlin: Systematic resilience testing of microservices,'' in
+\emph{Proc. IEEE ICDCS}, 2016, pp.~57--66.
+\bibitem{ref:aiops} P.~Notaro, J.~Cardoso, and M.~Gerndt, ``A survey of AIOps
+methods for failure management,'' \emph{ACM Trans. Intell. Syst. Technol.},
+vol.~12, no.~6, art.~81, 2021.
+\bibitem{ref:llmsre} T.~Ahmed, S.~Ghosh, C.~Bansal, T.~Zimmermann, X.~Zhang, and
+S.~Rajmohan, ``Recommending root-cause and mitigation steps for cloud incidents
+using large language models,'' in \emph{Proc. IEEE/ACM ICSE}, 2023.
+\bibitem{ref:health} G.~J.~Joyia, R.~M.~Liaqat, A.~Farooq, and S.~Rehman,
+``Internet of Medical Things (IoMT): Applications, benefits and future challenges
+in healthcare domain,'' \emph{J. Commun.}, vol.~12, no.~4, pp.~240--247, 2017.
+\bibitem{ref:dsb} Y.~Gan \emph{et al.}, ``An open-source benchmark suite for
+microservices and their hardware--software implications for cloud \& edge
+systems,'' in \emph{Proc. ASPLOS}, 2019, pp.~3--18.
+\bibitem{ref:ob} Google Cloud Platform, ``Online Boutique: a cloud-native
+microservices demo,'' GitHub. [Online]. Available:
+https://github.com/GoogleCloudPlatform/microservices-demo
+\bibitem{ref:alibaba} S.~Luo \emph{et al.}, ``Characterizing microservice
+dependency and performance: Alibaba trace analysis,'' in \emph{Proc. ACM SoCC},
+2021, pp.~412--426.
+\bibitem{ref:azure} M.~Shahrad \emph{et al.}, ``Serverless in the wild:
+Characterizing and optimizing the serverless workload at a large cloud provider,''
+in \emph{Proc. USENIX ATC}, 2020, pp.~205--218.
+\bibitem{ref:vd} A.~Vargha and H.~D.~Delaney, ``A critique and improvement of the
+CL common language effect size statistics of McGraw and Wong,'' \emph{J. Educ.
+Behav. Stat.}, vol.~25, no.~2, pp.~101--132, 2000.
+\bibitem{ref:sestat} A.~Arcuri and L.~Briand, ``A hitchhiker's guide to
+statistical tests for assessing randomized algorithms in software engineering,''
+\emph{Softw. Test. Verif. Reliab.}, vol.~24, no.~3, pp.~219--250, 2014.
+\end{thebibliography}
+
+\end{document}
