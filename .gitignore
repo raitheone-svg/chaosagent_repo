@@ -6,3 +6,5 @@ datasets/azure/*.tar.xz
 datasets/**/*.tar*
 workloads/surge*.js
 results/real/
+.DS_Store
+**/.DS_Store
