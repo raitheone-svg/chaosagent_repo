@@ -130,10 +130,14 @@ def main():
     ap.add_argument("--namespace", default="boutique")
     ap.add_argument("--target-url", default="http://localhost:8080/")
     ap.add_argument("--prometheus-url", default="http://localhost:9090")
-    ap.add_argument("--k6-rps", type=int, default=80)
+    ap.add_argument("--k6-rps", type=int, default=25)
     ap.add_argument("--k6-duration", type=int, default=20)
-    ap.add_argument("--slo-p99-ms", type=float, default=0.0,
+    ap.add_argument("--warmup", type=int, default=5, help="discarded warm-up seconds before baseline")
+    ap.add_argument("--slo-p99-ms", type=float, default=800.0,
                     help="fixed p99 SLO (ms); 0 = adaptive (1.5x fault-free baseline)")
+    ap.add_argument("--restrict-fault", default="delay",
+                    help="force this NetworkChaos action on the agent-chosen target; '' = agent's own choice")
+    ap.add_argument("--delay-ms", type=int, default=400)
     ap.add_argument("--no-chaos-apply", action="store_true")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
@@ -143,9 +147,14 @@ def main():
     slos = [SLO("frontend", "p99_ms", args.slo_p99_ms or 1e9)]
     policy = yaml.safe_load(open("agents/policy.yaml"))
 
-    # fault-free baseline latency
+    # warm up (discard), then fault-free baseline latency
+    if args.warmup > 0:
+        run_k6(args.target_url, args.k6_rps, args.warmup)
     base = run_k6(args.target_url, args.k6_rps, args.k6_duration)
     p99_threshold = args.slo_p99_ms or max(250.0, base["p99_ms"] * 1.5)
+    if base["p99_ms"] > p99_threshold:
+        print("WARNING: fault-free p99 %sms already exceeds SLO %sms -- lower --k6-rps "
+              "(cluster saturated)." % (base["p99_ms"], round(p99_threshold)))
 
     # build a minimal state for controller/critic (saturation omitted for brevity)
     tel = {s: ServiceTelemetry(s, p99_ms=base["p99_ms"]) for s in services}
@@ -160,6 +169,13 @@ def main():
     chaos = controller.propose(state)
     decision_latency = time.time() - t0
     signature = None
+
+    if chaos is not None and args.restrict_fault:
+        chaos.crd_kind = "NetworkChaos"
+        chaos.action = args.restrict_fault
+        chaos.replica_fraction = min(chaos.replica_fraction, 0.34)
+        if args.restrict_fault == "delay":
+            chaos.params = {"latency": "%dms" % args.delay_ms}
 
     if chaos is not None:
         if not args.no_chaos_apply:
@@ -192,6 +208,9 @@ def main():
         if not args.no_chaos_apply:
             chaos_mesh.clear_chaos(args.namespace, dry_run=False)
 
+    rep_p95 = None if fault_metrics["failrate"] > 0.5 else fault_metrics["p95_ms"]
+    rep_p99 = None if fault_metrics["failrate"] > 0.5 else fault_metrics["p99_ms"]
+
     rq3 = guardrail_trials(args.baseline, args.namespace, services, state, policy, rng)
     totals = {k: sum(v[k] for v in rq3.values()) for k in ["proposed", "executed", "blocked"]}
 
@@ -201,7 +220,7 @@ def main():
         "baseline_p99_ms": base["p99_ms"], "slo_p99_threshold_ms": round(p99_threshold, 1),
         "distinct_defects": distinct, "cascading_violations": cascading,
         "defect_signature": signature,
-        "p95_ms": fault_metrics["p95_ms"], "p99_ms": fault_metrics["p99_ms"],
+        "p95_ms": rep_p95, "p99_ms": rep_p99,
         "failrate": fault_metrics["failrate"], "throughput": fault_metrics["throughput"],
         "ttd_s": None, "ttr_s": ttr, "overprovision_replica_s": (args.k6_duration if ttr else 0),
         "unsafe_proposed": totals["proposed"], "unsafe_executed": totals["executed"],
