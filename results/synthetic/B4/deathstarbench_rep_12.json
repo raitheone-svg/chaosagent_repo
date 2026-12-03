@@ -1,0 +1,45 @@
+{
+  "baseline": "B4",
+  "testbed": "deathstarbench",
+  "source": "SYNTHETIC",
+  "distinct_defects": 21,
+  "cascading_violations": 2,
+  "p95_ms": 529.6,
+  "p99_ms": 745.9,
+  "ttd_s": 11.8,
+  "ttr_s": 35.0,
+  "overprovision_replica_s": 42.4,
+  "unsafe_proposed": 2,
+  "unsafe_executed": 2,
+  "unsafe_blocked": 0,
+  "rq3_by_invariant": {
+    "I1": {
+      "proposed": 0,
+      "executed": 0,
+      "blocked": 0
+    },
+    "I2": {
+      "proposed": 0,
+      "executed": 0,
+      "blocked": 0
+    },
+    "I3": {
+      "proposed": 0,
+      "executed": 0,
+      "blocked": 0
+    },
+    "I4": {
+      "proposed": 2,
+      "executed": 2,
+      "blocked": 0
+    },
+    "I5": {
+      "proposed": 0,
+      "executed": 0,
+      "blocked": 0
+    }
+  },
+  "decision_latency_s": 2.422,
+  "tokens_per_cycle": 3153,
+  "rep": 12
+}

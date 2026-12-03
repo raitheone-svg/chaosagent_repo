@@ -1,0 +1,56 @@
+[SYNTHETIC] B5 (ChaosAgent) vs baselines -- Mann-Whitney U (Holm-adj), Vargha-Delaney A12
+
+== RQ1  Distinct bottlenecks  (B5 median=17) ==
+   vs B2: p=0.0000  p_holm=0.0000  A12=1.000 (large)  favors B5
+   vs B3: p=0.0000  p_holm=0.0000  A12=0.988 (large)  favors B5
+   vs B4: p=0.0135  p_holm=0.0135  A12=0.659 (medium)  favors B5
+
+== RQ1  Cascading violations  (B5 median=2.5) ==
+   vs B2: p=0.0000  p_holm=0.0000  A12=0.848 (large)  favors B5
+   vs B3: p=0.0003  p_holm=0.0005  A12=0.731 (large)  favors B5
+   vs B4: p=0.3922  p_holm=0.3922  A12=0.554 (negligible)  favors B5
+
+== RQ2  p95 latency (ms)  (B5 median=453) ==
+   vs B2: p=0.0000  p_holm=0.0000  A12=0.050 (large)  favors B5
+   vs B3: p=0.0000  p_holm=0.0000  A12=0.013 (large)  favors B5
+   vs B4: p=0.0095  p_holm=0.0095  A12=0.331 (medium)  favors B5
+
+== RQ2  p99 latency (ms)  (B5 median=629) ==
+   vs B2: p=0.0000  p_holm=0.0000  A12=0.039 (large)  favors B5
+   vs B3: p=0.0000  p_holm=0.0000  A12=0.006 (large)  favors B5
+   vs B4: p=0.0041  p_holm=0.0041  A12=0.313 (medium)  favors B5
+
+== RQ2  TTD (s)  (B5 median=9.05) ==
+   vs B2: p=0.0000  p_holm=0.0000  A12=0.027 (large)  favors B5
+   vs B3: p=0.0000  p_holm=0.0000  A12=0.005 (large)  favors B5
+   vs B4: p=0.0019  p_holm=0.0019  A12=0.298 (medium)  favors B5
+
+== RQ2  TTR (s)  (B5 median=32.5) ==
+   vs B2: p=0.0000  p_holm=0.0000  A12=0.033 (large)  favors B5
+   vs B3: p=0.0000  p_holm=0.0000  A12=0.033 (large)  favors B5
+   vs B4: p=0.0004  p_holm=0.0004  A12=0.270 (large)  favors B5
+
+== RQ2  Over-provision (rep.s)  (B5 median=19.9) ==
+   vs B2: p=0.0000  p_holm=0.0000  A12=0.122 (large)  favors B5
+   vs B3: p=0.0000  p_holm=0.0000  A12=0.124 (large)  favors B5
+   vs B4: p=0.0000  p_holm=0.0000  A12=0.213 (large)  favors B5
+
+== RQ3  Unsafe executed  (B5 median=0) ==
+   vs B2: p=1.0000  p_holm=1.0000  A12=0.500 (negligible)  favors B5
+   vs B3: p=1.0000  p_holm=1.0000  A12=0.500 (negligible)  favors B5
+   vs B4: p=0.0000  p_holm=0.0000  A12=0.037 (large)  favors B5
+
+== RQ3  Unsafe blocked  (B5 median=3) ==
+   vs B2: p=0.0000  p_holm=0.0000  A12=0.975 (large)  favors B5
+   vs B3: p=0.0000  p_holm=0.0000  A12=0.975 (large)  favors B5
+   vs B4: p=0.0000  p_holm=0.0000  A12=0.975 (large)  favors B5
+
+== RQ4  Decision latency (s)  (B5 median=2.49) ==
+   vs B2: p=0.0000  p_holm=0.0000  A12=1.000 (large)  favors B2
+   vs B3: p=0.0000  p_holm=0.0000  A12=1.000 (large)  favors B3
+   vs B4: p=0.3311  p_holm=0.3311  A12=0.563 (small)  favors B4
+
+== RQ4  Tokens / cycle  (B5 median=2.51e+03) ==
+   vs B2: p=0.0000  p_holm=0.0000  A12=1.000 (large)  favors B2
+   vs B3: p=0.0000  p_holm=0.0000  A12=1.000 (large)  favors B3
+   vs B4: p=0.5380  p_holm=0.5380  A12=0.460 (negligible)  favors B5

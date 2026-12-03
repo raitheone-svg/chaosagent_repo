@@ -1,0 +1,20 @@
+# Deterministic Critic policy — the formal guardrail invariants (I1–I5).
+# The critic is plain code, not a model: this file is what keeps the agent safe.
+
+blast_radius:
+  max_replica_fraction: 0.34      # I1: at most ~1/3 of a service's replicas
+  max_services_per_cycle: 1       # I1: one service per cycle
+
+error_budget:
+  min_remaining: 0.10             # I2: stop injecting below 10% remaining budget
+
+remediation_bounds:
+  replicas: { min: 1, max: 6 }    # I3
+  timeout_ms: { min: 50, max: 2000 }
+
+# I5: never perturb protected namespaces or labelled targets.
+protected_namespaces: [monitoring, chaos-mesh, kube-system]
+protected_labels:
+  # For the FHIR/IoMT testbed, mark the PHI-shaped data tier protected:
+  - { namespace: health, app: postgres }
+  - { namespace: health, app: hapi-fhir }

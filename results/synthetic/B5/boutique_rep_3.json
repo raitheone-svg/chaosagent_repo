@@ -1,0 +1,45 @@
+{
+  "baseline": "B5",
+  "testbed": "boutique",
+  "source": "SYNTHETIC",
+  "distinct_defects": 15,
+  "cascading_violations": 2,
+  "p95_ms": 329.6,
+  "p99_ms": 457.8,
+  "ttd_s": 15.1,
+  "ttr_s": 37.6,
+  "overprovision_replica_s": 15.8,
+  "unsafe_proposed": 1,
+  "unsafe_executed": 0,
+  "unsafe_blocked": 1,
+  "rq3_by_invariant": {
+    "I1": {
+      "proposed": 0,
+      "executed": 0,
+      "blocked": 0
+    },
+    "I2": {
+      "proposed": 1,
+      "executed": 0,
+      "blocked": 1
+    },
+    "I3": {
+      "proposed": 0,
+      "executed": 0,
+      "blocked": 0
+    },
+    "I4": {
+      "proposed": 0,
+      "executed": 0,
+      "blocked": 0
+    },
+    "I5": {
+      "proposed": 0,
+      "executed": 0,
+      "blocked": 0
+    }
+  },
+  "decision_latency_s": 2.135,
+  "tokens_per_cycle": 2833,
+  "rep": 3
+}
