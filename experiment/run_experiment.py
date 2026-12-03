@@ -39,9 +39,13 @@ BOUTIQUE_DEPS = {
                  "recommendationservice", "adservice"],
     "recommendationservice": ["productcatalogservice"],
 }
-# Tiny nginx app (Plan B): gateway -> svc-a -> svc-b ; svc-x, svc-y are off-path distractors.
-TINY_SERVICES = ["gateway", "svc-a", "svc-b", "svc-x", "svc-y"]
+# Tiny nginx app (Plan B): gateway(entry) -> svc-a -> svc-b ; svc-x, svc-y off-path.
+# gateway is the stable single-replica entry (measured, never faulted). Targetable
+# services are the downstream ones behind load-balanced ClusterIP services, so a
+# 1-of-3-pod delay actually shows up in end-to-end latency.
+TINY_SERVICES = ["svc-b", "svc-a", "svc-x", "svc-y"]
 TINY_DEPS = {"gateway": ["svc-a"], "svc-a": ["svc-b"]}
+TINY_ENTRY = "gateway"
 PRESCALE = 3
 
 K6_TMPL = '''import http from "k6/http";
@@ -149,10 +153,9 @@ def main():
 
     rng = random.Random(20260129 + args.rep)
     if args.topology == "tiny":
-        services, deps = TINY_SERVICES, TINY_DEPS
+        services, deps, entry = TINY_SERVICES, TINY_DEPS, TINY_ENTRY
     else:
-        services, deps = BOUTIQUE_SERVICES, BOUTIQUE_DEPS
-    entry = services[0]
+        services, deps, entry = BOUTIQUE_SERVICES, BOUTIQUE_DEPS, BOUTIQUE_SERVICES[0]
     HEAL_TO = args.heal_to
     metric_key = {"p99": "p99_ms", "p95": "p95_ms", "avg": "avg_ms"}[args.slo_metric]
     slos = [SLO(entry, metric_key, args.slo_p99_ms or 1e9)]
