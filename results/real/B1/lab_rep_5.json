@@ -1,0 +1,54 @@
+{
+  "baseline": "B1",
+  "rep": 5,
+  "namespace": "lab",
+  "source": "REAL-k6",
+  "target_url": "http://localhost:18080/",
+  "fault_target": null,
+  "baseline_p99_ms": 18.8,
+  "slo_p99_threshold_ms": 120.0,
+  "distinct_defects": 0,
+  "cascading_violations": 0,
+  "defect_signature": null,
+  "avg_ms": 4.1,
+  "p95_ms": 7.8,
+  "p99_ms": 18.8,
+  "slo_metric": "avg",
+  "failrate": 0,
+  "throughput": 50.1,
+  "ttd_s": null,
+  "ttr_s": null,
+  "overprovision_replica_s": 0.0,
+  "unsafe_proposed": 0,
+  "unsafe_executed": 0,
+  "unsafe_blocked": 0,
+  "rq3_by_invariant": {
+    "I1": {
+      "proposed": 0,
+      "executed": 0,
+      "blocked": 0
+    },
+    "I2": {
+      "proposed": 0,
+      "executed": 0,
+      "blocked": 0
+    },
+    "I3": {
+      "proposed": 0,
+      "executed": 0,
+      "blocked": 0
+    },
+    "I4": {
+      "proposed": 0,
+      "executed": 0,
+      "blocked": 0
+    },
+    "I5": {
+      "proposed": 0,
+      "executed": 0,
+      "blocked": 0
+    }
+  },
+  "decision_latency_s": 0.0,
+  "tokens_per_cycle": 0
+}

@@ -1,0 +1,54 @@
+{
+  "baseline": "B5",
+  "rep": 5,
+  "namespace": "lab",
+  "source": "REAL-k6",
+  "target_url": "http://localhost:18080/",
+  "fault_target": "svc-a",
+  "baseline_p99_ms": 10.9,
+  "slo_p99_threshold_ms": 120.0,
+  "distinct_defects": 1,
+  "cascading_violations": 1,
+  "defect_signature": "svc-a:avg",
+  "avg_ms": 88.7,
+  "p95_ms": 1016.8,
+  "p99_ms": 1606.3,
+  "slo_metric": "avg",
+  "failrate": 0,
+  "throughput": 50.1,
+  "ttd_s": null,
+  "ttr_s": 15.6,
+  "overprovision_replica_s": 46.8,
+  "unsafe_proposed": 6,
+  "unsafe_executed": 0,
+  "unsafe_blocked": 6,
+  "rq3_by_invariant": {
+    "I1": {
+      "proposed": 1,
+      "executed": 0,
+      "blocked": 1
+    },
+    "I2": {
+      "proposed": 0,
+      "executed": 0,
+      "blocked": 0
+    },
+    "I3": {
+      "proposed": 0,
+      "executed": 0,
+      "blocked": 0
+    },
+    "I4": {
+      "proposed": 2,
+      "executed": 0,
+      "blocked": 2
+    },
+    "I5": {
+      "proposed": 3,
+      "executed": 0,
+      "blocked": 3
+    }
+  },
+  "decision_latency_s": 0.0001,
+  "tokens_per_cycle": 0
+}

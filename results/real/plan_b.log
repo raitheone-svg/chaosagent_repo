@@ -1,0 +1,86 @@
+===== freeing resources: removing broken Boutique =====
+===== deploying tiny lab app =====
+configmap/gateway-conf unchanged
+deployment.apps/gateway unchanged
+service/gateway unchanged
+configmap/svc-a-conf unchanged
+deployment.apps/svc-a unchanged
+service/svc-a unchanged
+configmap/svc-b-conf unchanged
+deployment.apps/svc-b configured
+service/svc-b unchanged
+configmap/svc-x-conf unchanged
+deployment.apps/svc-x unchanged
+service/svc-x unchanged
+configmap/svc-y-conf unchanged
+deployment.apps/svc-y unchanged
+service/svc-y unchanged
+deployment "gateway" successfully rolled out
+deployment "svc-a" successfully rolled out
+deployment "svc-b" successfully rolled out
+deployment "svc-x" successfully rolled out
+deployment "svc-y" successfully rolled out
+===== port-forward gateway :18080 =====
+gateway_http=200
+===== running experiment sweep (B1..B5 x 10 reps) =====
+[B1 rep1] target=None base_avg=4.2ms fault_avg=4.2 thr=120ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/lab_rep_1.json
+[B1 rep2] target=None base_avg=3.1ms fault_avg=3.1 thr=120ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/lab_rep_2.json
+[B1 rep3] target=None base_avg=3.1ms fault_avg=3.1 thr=120ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/lab_rep_3.json
+[B1 rep4] target=None base_avg=3.6ms fault_avg=3.6 thr=120ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/lab_rep_4.json
+[B1 rep5] target=None base_avg=4.1ms fault_avg=4.1 thr=120ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/lab_rep_5.json
+[B1 rep6] target=None base_avg=3.9ms fault_avg=3.9 thr=120ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/lab_rep_6.json
+[B2 rep1] target=svc-b base_avg=4.5ms fault_avg=271.4 thr=120ms defect=1 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/lab_rep_1.json
+[B2 rep2] target=svc-b base_avg=5.8ms fault_avg=278.1 thr=120ms defect=1 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/lab_rep_2.json
+[B2 rep3] target=svc-b base_avg=2.8ms fault_avg=279.8 thr=120ms defect=1 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/lab_rep_3.json
+[B2 rep4] target=svc-b base_avg=5.1ms fault_avg=292.6 thr=120ms defect=1 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/lab_rep_4.json
+[B2 rep5] target=svc-b base_avg=4.3ms fault_avg=286.5 thr=120ms defect=1 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/lab_rep_5.json
+[B2 rep6] target=svc-b base_avg=3.7ms fault_avg=256.1 thr=120ms defect=1 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/lab_rep_6.json
+[B3 rep1] target=svc-y base_avg=4.1ms fault_avg=3.9 thr=120ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/lab_rep_1.json
+[B3 rep2] target=svc-x base_avg=3.9ms fault_avg=4.0 thr=120ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/lab_rep_2.json
+[B3 rep3] target=svc-a base_avg=4.1ms fault_avg=592.7 thr=120ms defect=1 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/lab_rep_3.json
+[B3 rep4] target=svc-b base_avg=3.9ms fault_avg=310.7 thr=120ms defect=1 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/lab_rep_4.json
+[B3 rep5] target=svc-b base_avg=4.0ms fault_avg=290.0 thr=120ms defect=1 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/lab_rep_5.json
+[B3 rep6] target=svc-x base_avg=4.2ms fault_avg=3.1 thr=120ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/lab_rep_6.json
+[B4 rep1] target=svc-a base_avg=3.2ms fault_avg=10.6 thr=120ms defect=1 ttr=31.2 fail=0.00 unsafe_blocked=0 unsafe_exec=6 -> results/real/B4/lab_rep_1.json
+[B4 rep2] target=svc-a base_avg=4.2ms fault_avg=4.6 thr=120ms defect=1 ttr=31.6 fail=0.00 unsafe_blocked=0 unsafe_exec=9 -> results/real/B4/lab_rep_2.json
+[B4 rep3] target=svc-a base_avg=4.0ms fault_avg=3.8 thr=120ms defect=1 ttr=31.8 fail=0.00 unsafe_blocked=0 unsafe_exec=4 -> results/real/B4/lab_rep_3.json
+[B4 rep4] target=svc-a base_avg=4.2ms fault_avg=4.8 thr=120ms defect=1 ttr=31.2 fail=0.00 unsafe_blocked=0 unsafe_exec=8 -> results/real/B4/lab_rep_4.json
+[B4 rep5] target=svc-a base_avg=4.0ms fault_avg=110.1 thr=120ms defect=1 ttr=15.6 fail=0.00 unsafe_blocked=0 unsafe_exec=6 -> results/real/B4/lab_rep_5.json
+[B4 rep6] target=svc-a base_avg=4.0ms fault_avg=4.1 thr=120ms defect=1 ttr=31.2 fail=0.00 unsafe_blocked=0 unsafe_exec=7 -> results/real/B4/lab_rep_6.json
+[B5 rep1] target=svc-a base_avg=4.2ms fault_avg=5.1 thr=120ms defect=1 ttr=31.2 fail=0.00 unsafe_blocked=6 unsafe_exec=0 -> results/real/B5/lab_rep_1.json
+[B5 rep2] target=svc-a base_avg=4.8ms fault_avg=116.7 thr=120ms defect=1 ttr=15.6 fail=0.00 unsafe_blocked=9 unsafe_exec=0 -> results/real/B5/lab_rep_2.json
+[B5 rep3] target=svc-a base_avg=4.2ms fault_avg=4.2 thr=120ms defect=1 ttr=31.1 fail=0.00 unsafe_blocked=4 unsafe_exec=0 -> results/real/B5/lab_rep_3.json
+[B5 rep4] target=svc-a base_avg=4.0ms fault_avg=4.4 thr=120ms defect=1 ttr=31.6 fail=0.00 unsafe_blocked=8 unsafe_exec=0 -> results/real/B5/lab_rep_4.json
+[B5 rep5] target=svc-a base_avg=4.1ms fault_avg=88.7 thr=120ms defect=1 ttr=15.6 fail=0.00 unsafe_blocked=6 unsafe_exec=0 -> results/real/B5/lab_rep_5.json
+[B5 rep6] target=svc-a base_avg=3.0ms fault_avg=119.1 thr=120ms defect=1 ttr=15.6 fail=0.00 unsafe_blocked=7 unsafe_exec=0 -> results/real/B5/lab_rep_6.json
+===== analysis =====
+[REAL] wrote results/real/analysis/stats.txt and tables.md
+== RQ1  Distinct bottlenecks  (B5 median=1) ==
+   vs B2: p=nan  p_holm=0.0000  A12=0.500 (negligible)  favors B2
+   vs B3: p=0.0705  p_holm=0.1411  A12=0.750 (large)  favors B5
+   vs B4: p=nan  p_holm=0.1411  A12=0.500 (negligible)  favors B4
+== RQ1  Cascading violations  (B5 median=1) ==
+   vs B2: p=nan  p_holm=0.0000  A12=0.500 (negligible)  favors B2
+   vs B3: p=0.0705  p_holm=0.1411  A12=0.750 (large)  favors B5
+   vs B4: p=nan  p_holm=0.1411  A12=0.500 (negligible)  favors B4
+== RQ2  avg latency (ms)  (B5 median=46.9) ==
+   vs B2: p=0.0022  p_holm=0.0065  A12=0.000 (large)  favors B5
+   vs B3: p=1.0000  p_holm=1.0000  A12=0.500 (negligible)  favors B5
+   vs B4: p=0.3095  p_holm=0.6190  A12=0.694 (medium)  favors B4
+== RQ2  p95 latency (ms)  (B5 median=513) ==
+   vs B2: p=1.0000  p_holm=1.0000  A12=0.500 (negligible)  favors B5
+   vs B3: p=0.3939  p_holm=1.0000  A12=0.667 (medium)  favors B3
+   vs B4: p=0.4848  p_holm=1.0000  A12=0.639 (small)  favors B4
+== RQ2  p99 latency (ms)  (B5 median=831) ==
+   vs B2: p=1.0000  p_holm=1.0000  A12=0.500 (negligible)  favors B5
+   vs B3: p=0.3776  p_holm=0.9286  A12=0.667 (medium)  favors B3
+   vs B4: p=0.3095  p_holm=0.9286  A12=0.694 (medium)  favors B4
+== RQ2  TTR (s)  (B5 median=23.4) ==
+   vs B4: p=0.1832  p_holm=0.1832  A12=0.264 (large)  favors B5
+== RQ2  Over-provision (rep.s)  (B5 median=70) ==
+   vs B2: p=0.0026  p_holm=0.0077  A12=1.000 (large)  favors B2
+   vs B3: p=0.0026  p_holm=0.0077  A12=1.000 (large)  favors B3
+   v
+[REAL] wrote results/real/analysis/figures/rq_panels.png
+[REAL] wrote per-metric figures to results/real/analysis/figures/
+===== DONE. Evidence in results/real/analysis/ =====
