@@ -58,6 +58,7 @@ BASELINES = ["B1", "B2", "B3", "B4", "B5"]
 METRICS = {
     "distinct_defects":        ("RQ1", "Distinct bottlenecks", True),
     "cascading_violations":    ("RQ1", "Cascading violations", True),
+    "avg_ms":                  ("RQ2", "avg latency (ms)", False),
     "p95_ms":                  ("RQ2", "p95 latency (ms)", False),
     "p99_ms":                  ("RQ2", "p99 latency (ms)", False),
     "ttd_s":                   ("RQ2", "TTD (s)", False),
@@ -164,6 +165,25 @@ def main():
         md.append("| " + " | ".join(row) + " |")
     with open(os.path.join(outdir, "tables.md"), "w") as f:
         f.write("\n".join(md))
+
+    # RQ1 coverage: distinct fault signatures uncovered per baseline
+    import glob as _g
+    cov = []
+    for b in BASELINES:
+        sigs = set()
+        for f in _g.glob(os.path.join(args.results, b, "*.json")):
+            v = json.load(open(f)).get("defect_signature")
+            if v:
+                sigs.add(v)
+        cov.append((b, len(sigs), sorted(sigs)))
+    with open(os.path.join(outdir, "stats.txt"), "a") as f:
+        f.write("\n\n== RQ1 distinct fault signatures uncovered ==\n")
+        for b, n, sigs in cov:
+            f.write("   %s: %d  %s\n" % (b, n, sigs))
+    with open(os.path.join(outdir, "tables.md"), "a") as f:
+        f.write("\n\n## RQ1 coverage (distinct fault signatures)\n\n")
+        f.write("| " + " | ".join(BASELINES) + " |\n|" + "---|" * len(BASELINES) + "\n")
+        f.write("| " + " | ".join(str(n) for _, n, _ in cov) + " |\n")
 
     print(f"[{args.label}] wrote {outdir}/stats.txt and tables.md")
     # Echo the headline comparison to stdout

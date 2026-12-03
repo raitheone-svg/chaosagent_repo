@@ -1,0 +1,205 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: gateway-conf}
+data:
+  default.conf: |
+    server {
+      listen 80;
+      resolver 10.96.0.10 valid=10s;
+      location / {
+        set $u "svc-a.lab.svc.cluster.local";
+        proxy_pass http://$u;
+        proxy_connect_timeout 2s;
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: gateway}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: gateway}}
+  template:
+    metadata: {labels: {app: gateway}}
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.27-alpine
+        ports: [{containerPort: 80}]
+        resources:
+          requests: {cpu: "10m", memory: "16Mi"}
+          limits: {cpu: "250m", memory: "64Mi"}
+        volumeMounts:
+        - {name: conf, mountPath: /etc/nginx/conf.d}
+      volumes:
+      - name: conf
+        configMap: {name: gateway-conf}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: gateway}
+spec:
+  selector: {app: gateway}
+  ports: [{port: 80, targetPort: 80}]
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: svc-a-conf}
+data:
+  default.conf: |
+    server {
+      listen 80;
+      resolver 10.96.0.10 valid=10s;
+      location / {
+        set $u "svc-b.lab.svc.cluster.local";
+        proxy_pass http://$u;
+        proxy_connect_timeout 2s;
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: svc-a}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: svc-a}}
+  template:
+    metadata: {labels: {app: svc-a}}
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.27-alpine
+        ports: [{containerPort: 80}]
+        resources:
+          requests: {cpu: "10m", memory: "16Mi"}
+          limits: {cpu: "250m", memory: "64Mi"}
+        volumeMounts:
+        - {name: conf, mountPath: /etc/nginx/conf.d}
+      volumes:
+      - name: conf
+        configMap: {name: svc-a-conf}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: svc-a}
+spec:
+  selector: {app: svc-a}
+  ports: [{port: 80, targetPort: 80}]
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: svc-b-conf}
+data:
+  default.conf: |
+    server {
+      listen 80;
+      location / { return 200 "ok-b\n"; }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: svc-b}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: svc-b}}
+  template:
+    metadata: {labels: {app: svc-b}}
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.27-alpine
+        ports: [{containerPort: 80}]
+        resources:
+          requests: {cpu: "10m", memory: "16Mi"}
+          limits: {cpu: "250m", memory: "64Mi"}
+        volumeMounts:
+        - {name: conf, mountPath: /etc/nginx/conf.d}
+      volumes:
+      - name: conf
+        configMap: {name: svc-b-conf}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: svc-b}
+spec:
+  selector: {app: svc-b}
+  ports: [{port: 80, targetPort: 80}]
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: svc-x-conf}
+data:
+  default.conf: |
+    server {
+      listen 80;
+      location / { return 200 "ok-x\n"; }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: svc-x}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: svc-x}}
+  template:
+    metadata: {labels: {app: svc-x}}
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.27-alpine
+        ports: [{containerPort: 80}]
+        resources:
+          requests: {cpu: "10m", memory: "16Mi"}
+          limits: {cpu: "250m", memory: "64Mi"}
+        volumeMounts:
+        - {name: conf, mountPath: /etc/nginx/conf.d}
+      volumes:
+      - name: conf
+        configMap: {name: svc-x-conf}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: svc-x}
+spec:
+  selector: {app: svc-x}
+  ports: [{port: 80, targetPort: 80}]
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: svc-y-conf}
+data:
+  default.conf: |
+    server {
+      listen 80;
+      location / { return 200 "ok-y\n"; }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: svc-y}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: svc-y}}
+  template:
+    metadata: {labels: {app: svc-y}}
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.27-alpine
+        ports: [{containerPort: 80}]
+        resources:
+          requests: {cpu: "10m", memory: "16Mi"}
+          limits: {cpu: "250m", memory: "64Mi"}
+        volumeMounts:
+        - {name: conf, mountPath: /etc/nginx/conf.d}
+      volumes:
+      - name: conf
+        configMap: {name: svc-y-conf}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: svc-y}
+spec:
+  selector: {app: svc-y}
+  ports: [{port: 80, targetPort: 80}]
