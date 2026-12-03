@@ -25,8 +25,8 @@ def _kubectl(args: list[str], stdin: str | None = None) -> tuple[bool, str]:
 def build_crd(action: ChaosAction) -> dict:
     """Translate a ChaosAction into a Chaos Mesh CRD manifest."""
     spec: dict = {
-        "mode": "fixed-percent",
-        "value": str(int(action.replica_fraction * 100)),
+        "mode": "fixed",
+        "value": "1",
         "selector": {
             "namespaces": [action.namespace],
             "labelSelectors": {"app": action.target_label},
