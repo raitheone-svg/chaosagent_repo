@@ -86,13 +86,21 @@ def run_k6(target_url: str, rps: int, dur: int) -> dict:
     }
 
 
-def build_controller(baseline, ns, services, slos, rng):
+def build_controller(baseline, ns, services, slos, rng, agent="heuristic"):
     if baseline == "B1":
         return NoChaosController()
     if baseline == "B2":
         return StaticController(ns, services[0])
     if baseline == "B3":
         return RandomController(ns, services, rng)
+    # B4/B5: telemetry-driven policy. 'heuristic' = deterministic acquisition (default);
+    # 'bandit' = UCB1 adaptive learner; 'llm' = LLM proposer (needs Ollama/OpenAI).
+    if agent == "bandit":
+        from agents.bandit import BanditOrchestrator
+        return BanditOrchestrator(ns, services, slos, rng)
+    if agent == "llm":
+        from agents.llm_agent import LLMOrchestrator
+        return LLMOrchestrator(ns, services, slos, rng)
     return AgenticController(ns, services, slos, rng)
 
 
@@ -135,6 +143,8 @@ def main():
     ap.add_argument("--rep", type=int, default=1)
     ap.add_argument("--namespace", default="boutique")
     ap.add_argument("--topology", default="boutique", choices=["boutique", "tiny"])
+    ap.add_argument("--agent", default="heuristic", choices=["heuristic", "bandit", "llm"],
+                    help="B4/B5 orchestrator policy: deterministic | UCB bandit | LLM")
     ap.add_argument("--slo-metric", default="p99", choices=["p99", "p95", "avg"])
     ap.add_argument("--heal-to", type=int, default=5)
     ap.add_argument("--target-url", default="http://localhost:8080/")
@@ -163,7 +173,7 @@ def main():
     tel = {s: ServiceTelemetry(s, p99_ms=0.0) for s in services}
     state = State(services=tel, workload_intensity=1.0, dep_graph=deps,
                   error_budget=1.0, cycle=0)
-    controller = build_controller(args.baseline, args.namespace, services, slos, rng)
+    controller = build_controller(args.baseline, args.namespace, services, slos, rng, args.agent)
 
     # 1. decide the fault
     t0 = time.time()
