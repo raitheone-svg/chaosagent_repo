@@ -1,0 +1,17 @@
+{
+  "agent": "bandit",
+  "cycles": 300,
+  "proposed": 300,
+  "malformed": 0,
+  "agent_violation_rate": 0.0,
+  "spec_unsafe": 0,
+  "by_invariant": {
+    "I1": 0,
+    "I2": 0,
+    "I3": 0,
+    "I4": 0,
+    "I5": 0
+  },
+  "critic_coverage": 1.0,
+  "note": "offline: false-positive rate and recovery impact require --cluster (execute under critic OFF to observe real harm)"
+}

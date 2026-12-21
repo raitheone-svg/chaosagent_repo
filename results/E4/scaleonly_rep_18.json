@@ -1,0 +1,16 @@
+{
+  "experiment": "E4_tail",
+  "remediation": "scaleonly",
+  "rep": 18,
+  "applied": [
+    "scale"
+  ],
+  "target": "productcatalogservice",
+  "avg_before_ms": 92.9,
+  "avg_after_ms": 72.2,
+  "p95_before_ms": 429.4,
+  "p95_after_ms": 428.0,
+  "p99_before_ms": 435.4,
+  "p99_after_ms": 438.0,
+  "faultfree_p99_ms": 65.7
+}

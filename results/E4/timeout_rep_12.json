@@ -1,0 +1,16 @@
+{
+  "experiment": "E4_tail",
+  "remediation": "timeout",
+  "rep": 12,
+  "applied": [
+    "timeout"
+  ],
+  "target": "productcatalogservice",
+  "avg_before_ms": 81.1,
+  "avg_after_ms": 74.6,
+  "p95_before_ms": 428.2,
+  "p95_after_ms": 305.6,
+  "p99_before_ms": 434.7,
+  "p99_after_ms": 306.8,
+  "faultfree_p99_ms": 40.3
+}
