@@ -1,14 +1,20 @@
 # ChaosAgent — experiment repository
 
-Reproducible experiment package for the paper *ChaosAgent: Agentic Fault
-Injection and Self-Healing Validation for Resilient Smart-Healthcare
-Microservices Under Surge Workloads*.
+Reproducible experiment package for the paper *ChaosAgent: Safety-Constrained
+Agentic Fault Injection and Self-Healing Validation for Resilient Microservices*,
+by Manash Chanda, Akhilesh Rai, and Sarthak Saptarshi Bandopadhyay.
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25498471.svg)](https://doi.org/10.5281/zenodo.25498471)
 
 **Archived release.** This repository is permanently archived on Zenodo:
 DOI [10.5281/zenodo.25498471](https://doi.org/10.5281/zenodo.25498471). Please
 cite that DOI when referencing the code and data.
+
+## Citation
+
+Chanda, M., Rai, A., & Bandopadhyay, S. S. (2026). *ChaosAgent: Safety-Constrained
+Agentic Fault Injection and Self-Healing Validation for Resilient Microservices*
+(replication package) [Software]. Zenodo. https://doi.org/10.5281/zenodo.25498471
 
 It runs in **two phases**, by design:
 
