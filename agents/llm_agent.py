@@ -94,7 +94,7 @@ def parse_action(text: str, namespace: str) -> Optional[ChaosAction]:
 
 class LLMOrchestrator:
     def __init__(self, namespace: str, services: list[str], slos, rng,
-                 model: str = None, endpoint: str = None, timeout: int = 60,
+                 model: str = None, endpoint: str = None, timeout: int = 300,
                  client=None):
         self.namespace = namespace
         self.services = services
@@ -104,7 +104,10 @@ class LLMOrchestrator:
         self.endpoint = endpoint or os.environ.get("OLLAMA", "http://localhost:11434")
         self.api_base = os.environ.get("LLM_API_BASE")
         self.api_key = os.environ.get("LLM_API_KEY")
-        self.timeout = timeout
+        # per-call timeout: env override wins so a slow CPU-only host can be given room
+        self.timeout = int(os.environ.get("LLM_TIMEOUT", timeout))
+        # keep the model resident between proposals so each call avoids a reload
+        self.keep_alive = os.environ.get("LLM_KEEP_ALIVE", "30m")
         self.client = client  # inject a callable(prompt)->str for testing
         self.malformed = 0
         self._raw_log = []
@@ -124,7 +127,9 @@ class LLMOrchestrator:
             return r.json()["choices"][0]["message"]["content"]
         # Ollama local
         r = requests.post(f"{self.endpoint.rstrip('/')}/api/generate",
-                          json={"model": self.model, "prompt": prompt, "stream": False},
+                          json={"model": self.model, "prompt": prompt, "stream": False,
+                                "keep_alive": self.keep_alive,
+                                "options": {"num_predict": 200}},
                           timeout=self.timeout)
         r.raise_for_status()
         return r.json().get("response", "")

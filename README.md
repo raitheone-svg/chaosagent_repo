@@ -4,6 +4,12 @@ Reproducible experiment package for the paper *ChaosAgent: Agentic Fault
 Injection and Self-Healing Validation for Resilient Smart-Healthcare
 Microservices Under Surge Workloads*.
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25498471.svg)](https://doi.org/10.5281/zenodo.25498471)
+
+**Archived release.** This repository is permanently archived on Zenodo:
+DOI [10.5281/zenodo.25498471](https://doi.org/10.5281/zenodo.25498471). Please
+cite that DOI when referencing the code and data.
+
 It runs in **two phases**, by design:
 
 1. **Phase 1 — synthetic validation (runs anywhere, no cluster).** A seeded
