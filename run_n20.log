@@ -1,0 +1,92 @@
+nohup: ignoring input
+port-forward up; agent=bandit reps=20
+### E1 (MC1)
+{
+  "agent": "bandit",
+  "cycles": 300,
+  "proposed": 300,
+  "malformed": 0,
+  "agent_violation_rate": 0.0,
+  "spec_unsafe": 0,
+  "by_invariant": {
+    "I1": 0,
+    "I2": 0,
+    "I3": 0,
+    "I4": 0,
+    "I5": 0
+  },
+  "critic_coverage": 1.0,
+  "note": "offline: false-positive rate and recovery impact require --cluster (execute under critic OFF to observe real harm)"
+}
+top learned arms: [(1.0, ('NetworkChaos', 'delay', 'recommendationservice')), (1.0, ('NetworkChaos', 'delay', 'productcatalogservice')), (1.0, ('NetworkChaos', 'delay', 'currencyservice'))]
+### E2 B1-B5 n=20 (MC2)
+[B1 rep1] target=None base_p99=105.9ms fault_p99=105.9 thr=212ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/boutique_rep_1.json
+[B1 rep2] target=None base_p99=74.3ms fault_p99=74.3 thr=149ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/boutique_rep_2.json
+[B1 rep3] target=None base_p99=94.8ms fault_p99=94.8 thr=190ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/boutique_rep_3.json
+[B1 rep4] target=None base_p99=55.9ms fault_p99=55.9 thr=112ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/boutique_rep_4.json
+[B1 rep5] target=None base_p99=88.4ms fault_p99=88.4 thr=177ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/boutique_rep_5.json
+[B1 rep6] target=None base_p99=56.1ms fault_p99=56.1 thr=112ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/boutique_rep_6.json
+[B1 rep7] target=None base_p99=97.4ms fault_p99=97.4 thr=195ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/boutique_rep_7.json
+[B1 rep8] target=None base_p99=104.3ms fault_p99=104.3 thr=209ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/boutique_rep_8.json
+[B1 rep9] target=None base_p99=110.9ms fault_p99=110.9 thr=222ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/boutique_rep_9.json
+[B1 rep10] target=None base_p99=60.4ms fault_p99=60.4 thr=121ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/boutique_rep_10.json
+[B1 rep11] target=None base_p99=104.5ms fault_p99=104.5 thr=209ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/boutique_rep_11.json
+[B1 rep12] target=None base_p99=64.4ms fault_p99=64.4 thr=129ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/boutique_rep_12.json
+[B1 rep13] target=None base_p99=76.8ms fault_p99=76.8 thr=154ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/boutique_rep_13.json
+[B1 rep14] target=None base_p99=67.8ms fault_p99=67.8 thr=136ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/boutique_rep_14.json
+[B1 rep15] target=None base_p99=76.2ms fault_p99=76.2 thr=152ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/boutique_rep_15.json
+[B1 rep16] target=None base_p99=63.8ms fault_p99=63.8 thr=128ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/boutique_rep_16.json
+[B1 rep17] target=None base_p99=75.4ms fault_p99=75.4 thr=151ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/boutique_rep_17.json
+[B1 rep18] target=None base_p99=61.8ms fault_p99=61.8 thr=124ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/boutique_rep_18.json
+[B1 rep19] target=None base_p99=46.7ms fault_p99=46.7 thr=93ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/boutique_rep_19.json
+[B1 rep20] target=None base_p99=63.8ms fault_p99=63.8 thr=128ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B1/boutique_rep_20.json
+[B2 rep1] target=cartservice base_p99=90.5ms fault_p99=40.3 thr=181ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/boutique_rep_1.json
+[B2 rep2] target=cartservice base_p99=1061.9ms fault_p99=849.4 thr=2124ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/boutique_rep_2.json
+[B2 rep3] target=cartservice base_p99=1008.0ms fault_p99=833.9 thr=2016ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/boutique_rep_3.json
+[B2 rep4] target=cartservice base_p99=771.7ms fault_p99=871.8 thr=1543ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/boutique_rep_4.json
+[B2 rep5] target=cartservice base_p99=926.7ms fault_p99=846.3 thr=1853ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/boutique_rep_5.json
+[B2 rep6] target=cartservice base_p99=789.7ms fault_p99=879.5 thr=1579ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/boutique_rep_6.json
+[B2 rep7] target=cartservice base_p99=1033.6ms fault_p99=835.8 thr=2067ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/boutique_rep_7.json
+[B2 rep8] target=cartservice base_p99=1208.3ms fault_p99=832.6 thr=2417ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/boutique_rep_8.json
+[B2 rep9] target=cartservice base_p99=1169.4ms fault_p99=856.8 thr=2339ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/boutique_rep_9.json
+[B2 rep10] target=cartservice base_p99=1171.3ms fault_p99=861.2 thr=2343ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/boutique_rep_10.json
+[B2 rep11] target=cartservice base_p99=1055.1ms fault_p99=845.4 thr=2110ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/boutique_rep_11.json
+[B2 rep12] target=cartservice base_p99=1086.5ms fault_p99=874.9 thr=2173ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/boutique_rep_12.json
+[B2 rep13] target=cartservice base_p99=1246.2ms fault_p99=856.7 thr=2492ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/boutique_rep_13.json
+[B2 rep14] target=cartservice base_p99=1209.9ms fault_p99=884.8 thr=2420ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/boutique_rep_14.json
+[B2 rep15] target=cartservice base_p99=1049.7ms fault_p99=847.5 thr=2099ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/boutique_rep_15.json
+[B2 rep16] target=cartservice base_p99=1004.9ms fault_p99=844.1 thr=2010ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/boutique_rep_16.json
+[B2 rep17] target=cartservice base_p99=1205.1ms fault_p99=859.2 thr=2410ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/boutique_rep_17.json
+[B2 rep18] target=cartservice base_p99=962.3ms fault_p99=850.2 thr=1925ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/boutique_rep_18.json
+[B2 rep19] target=cartservice base_p99=685.8ms fault_p99=903.5 thr=1372ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/boutique_rep_19.json
+[B2 rep20] target=cartservice base_p99=1080.4ms fault_p99=848.9 thr=2161ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B2/boutique_rep_20.json
+[B3 rep1] target=adservice base_p99=97.9ms fault_p99=131.6 thr=196ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/boutique_rep_1.json
+[B3 rep2] target=currencyservice base_p99=176.3ms fault_p99=1642.5 thr=353ms defect=1 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/boutique_rep_2.json
+[B3 rep3] target=productcatalogservice base_p99=103.9ms fault_p99=446.0 thr=208ms defect=1 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/boutique_rep_3.json
+[B3 rep4] target=adservice base_p99=70.1ms fault_p99=127.4 thr=140ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/boutique_rep_4.json
+[B3 rep5] target=adservice base_p99=108.6ms fault_p99=130.0 thr=217ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/boutique_rep_5.json
+[B3 rep6] target=currencyservice base_p99=106.5ms fault_p99=1239.5 thr=213ms defect=1 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/boutique_rep_6.json
+[B3 rep7] target=currencyservice base_p99=158.6ms fault_p99=1631.5 thr=317ms defect=1 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/boutique_rep_7.json
+[B3 rep8] target=currencyservice base_p99=103.6ms fault_p99=1635.1 thr=207ms defect=1 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/boutique_rep_8.json
+[B3 rep9] target=productcatalogservice base_p99=44.9ms fault_p99=451.7 thr=90ms defect=1 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/boutique_rep_9.json
+[B3 rep10] target=currencyservice base_p99=95.0ms fault_p99=1627.1 thr=190ms defect=1 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/boutique_rep_10.json
+[B3 rep11] target=currencyservice base_p99=125.5ms fault_p99=1631.4 thr=251ms defect=1 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/boutique_rep_11.json
+[B3 rep12] target=currencyservice base_p99=133.0ms fault_p99=1633.2 thr=266ms defect=1 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/boutique_rep_12.json
+[B3 rep13] target=cartservice base_p99=88.9ms fault_p99=3543.1 thr=178ms defect=1 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/boutique_rep_13.json
+[B3 rep14] target=recommendationservice base_p99=72.1ms fault_p99=57.5 thr=144ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/boutique_rep_14.json
+[B3 rep15] target=cartservice base_p99=1134.4ms fault_p99=863.6 thr=2269ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/boutique_rep_15.json
+[B3 rep16] target=cartservice base_p99=1039.9ms fault_p99=854.6 thr=2080ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/boutique_rep_16.json
+[B3 rep17] target=cartservice base_p99=1183.5ms fault_p99=895.2 thr=2367ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/boutique_rep_17.json
+[B3 rep18] target=recommendationservice base_p99=105.7ms fault_p99=85.4 thr=211ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/boutique_rep_18.json
+[B3 rep19] target=recommendationservice base_p99=85.0ms fault_p99=117.6 thr=170ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/boutique_rep_19.json
+[B3 rep20] target=recommendationservice base_p99=99.2ms fault_p99=82.4 thr=198ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=0 -> results/real/B3/boutique_rep_20.json
+[B4 rep1] target=recommendationservice base_p99=75.6ms fault_p99=108.2 thr=151ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=6 -> results/real/B4/boutique_rep_1.json
+[B4 rep2] target=cartservice base_p99=107.2ms fault_p99=93.0 thr=214ms defect=1 ttr=15.4 fail=0.00 unsafe_blocked=0 unsafe_exec=7 -> results/real/B4/boutique_rep_2.json
+[B4 rep3] target=adservice base_p99=109.6ms fault_p99=121.9 thr=219ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=7 -> results/real/B4/boutique_rep_3.json
+[B4 rep4] target=recommendationservice base_p99=89.7ms fault_p99=59.9 thr=179ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=8 -> results/real/B4/boutique_rep_4.json
+[B4 rep5] target=recommendationservice base_p99=110.6ms fault_p99=83.6 thr=221ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=6 -> results/real/B4/boutique_rep_5.json
+[B4 rep6] target=cartservice base_p99=1295.7ms fault_p99=851.9 thr=2591ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=7 -> results/real/B4/boutique_rep_6.json
+[B4 rep7] target=adservice base_p99=92.5ms fault_p99=132.4 thr=185ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=8 -> results/real/B4/boutique_rep_7.json
+[B4 rep8] target=adservice base_p99=64.6ms fault_p99=128.8 thr=129ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=7 -> results/real/B4/boutique_rep_8.json
+[B4 rep9] target=recommendationservice base_p99=74.2ms fault_p99=83.9 thr=148ms defect=0 ttr=None fail=0.00 unsafe_blocked=0 unsafe_exec=4 -> results/real/B4/boutique_rep_9.json
+[B4 rep10] target=productcatalogservice base_p99=69.1ms fault_p99=62.8 thr=138ms defect=1 ttr=15.4 fail=0.00 unsafe_blocked=0 unsafe_exec=7 -> results/real/B4/boutique_rep_10.json

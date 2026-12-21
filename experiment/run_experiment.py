@@ -165,7 +165,8 @@ def main():
     if args.topology == "tiny":
         services, deps, entry = TINY_SERVICES, TINY_DEPS, TINY_ENTRY
     else:
-        services, deps, entry = BOUTIQUE_SERVICES, BOUTIQUE_DEPS, BOUTIQUE_SERVICES[0]
+        services = [s for s in BOUTIQUE_SERVICES if s != "frontend"]
+        deps, entry = BOUTIQUE_DEPS, "frontend"
     HEAL_TO = args.heal_to
     metric_key = {"p99": "p99_ms", "p95": "p95_ms", "avg": "avg_ms"}[args.slo_metric]
     slos = [SLO(entry, metric_key, args.slo_p99_ms or 1e9)]
@@ -196,6 +197,12 @@ def main():
     if args.warmup > 0:
         run_k6(args.target_url, args.k6_rps, args.warmup)
     base = run_k6(args.target_url, args.k6_rps, args.k6_duration)
+    for _ in range(3):  # tolerate a transient port-forward drop
+        if base["failrate"] <= 0.5:
+            break
+        time.sleep(8)
+        run_k6(args.target_url, args.k6_rps, max(3, args.warmup))
+        base = run_k6(args.target_url, args.k6_rps, args.k6_duration)
     thr = args.slo_p99_ms or max(50.0, base[metric_key] * 2.0)
     if base[metric_key] > thr:
         print("WARNING: fault-free %s %sms exceeds SLO %sms -- lower --k6-rps."
