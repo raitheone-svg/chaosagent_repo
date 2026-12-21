@@ -1,0 +1,19 @@
+{
+  "experiment": "E3-surge",
+  "arm": "B5",
+  "rep": 8,
+  "namespace": "boutique",
+  "source": "REAL-k6-surge",
+  "fault_target": "currencyservice",
+  "healed": true,
+  "surge_points": 24,
+  "stage_s": 5,
+  "peak_rps": 40,
+  "window_s": 120,
+  "avg_ms": 27.6,
+  "p95_ms": 41.1,
+  "p99_ms": 96.1,
+  "max_ms": 312.3,
+  "failrate": 0,
+  "throughput": 21.7
+}
