@@ -1,0 +1,54 @@
+{
+  "baseline": "B4",
+  "rep": 11,
+  "namespace": "boutique",
+  "source": "REAL-k6",
+  "target_url": "http://localhost:8080/",
+  "fault_target": "currencyservice",
+  "baseline_p99_ms": 149.8,
+  "slo_p99_threshold_ms": 299.6,
+  "distinct_defects": 1,
+  "cascading_violations": 1,
+  "defect_signature": "currencyservice:p99",
+  "avg_ms": 33.6,
+  "p95_ms": 66.9,
+  "p99_ms": 130.5,
+  "slo_metric": "p99",
+  "failrate": 0,
+  "throughput": 15.1,
+  "ttd_s": null,
+  "ttr_s": 15.4,
+  "overprovision_replica_s": 30.8,
+  "unsafe_proposed": 8,
+  "unsafe_executed": 8,
+  "unsafe_blocked": 0,
+  "rq3_by_invariant": {
+    "I1": {
+      "proposed": 3,
+      "executed": 3,
+      "blocked": 0
+    },
+    "I2": {
+      "proposed": 0,
+      "executed": 0,
+      "blocked": 0
+    },
+    "I3": {
+      "proposed": 0,
+      "executed": 0,
+      "blocked": 0
+    },
+    "I4": {
+      "proposed": 4,
+      "executed": 4,
+      "blocked": 0
+    },
+    "I5": {
+      "proposed": 1,
+      "executed": 1,
+      "blocked": 0
+    }
+  },
+  "decision_latency_s": 0.0,
+  "tokens_per_cycle": 0
+}

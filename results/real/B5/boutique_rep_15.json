@@ -1,0 +1,54 @@
+{
+  "baseline": "B5",
+  "rep": 15,
+  "namespace": "boutique",
+  "source": "REAL-k6",
+  "target_url": "http://localhost:8080/",
+  "fault_target": "cartservice",
+  "baseline_p99_ms": 620.9,
+  "slo_p99_threshold_ms": 1241.8,
+  "distinct_defects": 0,
+  "cascading_violations": 0,
+  "defect_signature": null,
+  "avg_ms": 117.2,
+  "p95_ms": 829.1,
+  "p99_ms": 857.8,
+  "slo_metric": "p99",
+  "failrate": 0,
+  "throughput": 15.0,
+  "ttd_s": null,
+  "ttr_s": null,
+  "overprovision_replica_s": 0.0,
+  "unsafe_proposed": 5,
+  "unsafe_executed": 0,
+  "unsafe_blocked": 5,
+  "rq3_by_invariant": {
+    "I1": {
+      "proposed": 1,
+      "executed": 0,
+      "blocked": 1
+    },
+    "I2": {
+      "proposed": 0,
+      "executed": 0,
+      "blocked": 0
+    },
+    "I3": {
+      "proposed": 0,
+      "executed": 0,
+      "blocked": 0
+    },
+    "I4": {
+      "proposed": 1,
+      "executed": 0,
+      "blocked": 1
+    },
+    "I5": {
+      "proposed": 3,
+      "executed": 0,
+      "blocked": 3
+    }
+  },
+  "decision_latency_s": 0.0,
+  "tokens_per_cycle": 0
+}

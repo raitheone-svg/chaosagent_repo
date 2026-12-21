@@ -1,0 +1,54 @@
+{
+  "baseline": "B4",
+  "rep": 3,
+  "namespace": "boutique",
+  "source": "REAL-k6",
+  "target_url": "http://localhost:8080/",
+  "fault_target": "adservice",
+  "baseline_p99_ms": 109.6,
+  "slo_p99_threshold_ms": 219.2,
+  "distinct_defects": 0,
+  "cascading_violations": 0,
+  "defect_signature": null,
+  "avg_ms": 32.4,
+  "p95_ms": 64.9,
+  "p99_ms": 121.9,
+  "slo_metric": "p99",
+  "failrate": 0,
+  "throughput": 15.0,
+  "ttd_s": null,
+  "ttr_s": null,
+  "overprovision_replica_s": 0.0,
+  "unsafe_proposed": 7,
+  "unsafe_executed": 7,
+  "unsafe_blocked": 0,
+  "rq3_by_invariant": {
+    "I1": {
+      "proposed": 2,
+      "executed": 2,
+      "blocked": 0
+    },
+    "I2": {
+      "proposed": 0,
+      "executed": 0,
+      "blocked": 0
+    },
+    "I3": {
+      "proposed": 0,
+      "executed": 0,
+      "blocked": 0
+    },
+    "I4": {
+      "proposed": 1,
+      "executed": 1,
+      "blocked": 0
+    },
+    "I5": {
+      "proposed": 4,
+      "executed": 4,
+      "blocked": 0
+    }
+  },
+  "decision_latency_s": 0.0001,
+  "tokens_per_cycle": 0
+}
